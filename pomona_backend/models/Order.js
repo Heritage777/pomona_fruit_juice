@@ -32,13 +32,26 @@ const orderSchema = new mongoose.Schema({
       name: String,
       quantity: Number,
       price: String,
-      description: String
+      unitPrice: Number,
+      description: String,
+      category: String,
+      size: String
     }
   ],
 
   subtotal: {
     type: Number,
     required: true
+  },
+
+  itemsSubtotal: {
+    type: Number,
+    default: 0
+  },
+
+  discounts: {
+    everyday: { type: Number, default: 0 },
+    bulk: { type: Number, default: 0 }
   },
 
   deliveryFee: {

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import './Newsletter.css';
 
 // Dynamic API base URL for local development vs production (Render)

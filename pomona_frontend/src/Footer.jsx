@@ -1,4 +1,3 @@
-import React from 'react';
 import './Footer.css';
 import logoImage from './assets/pomona-logo.png';
 
@@ -59,7 +58,6 @@ function Footer({ onAboutClick, onContactClick}) {
   onClick={(e) => {
     e.preventDefault();
     onContactClick?.();
-    closeMenu();
   }}
 >
   Contact

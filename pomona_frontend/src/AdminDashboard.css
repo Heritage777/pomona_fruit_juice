@@ -180,12 +180,319 @@
   margin-bottom: 24px;
 }
 
+.report-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
 .orders-toolbar h2 {
   color: #3e3259;
   font-size: 24px;
   font-weight: 800;
   letter-spacing: -0.6px;
   margin: 0;
+}
+
+.admin-tab {
+  padding: 10px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.admin-settings-panel,
+.admin-records-panel {
+  padding: 24px;
+  border: 1px solid #e9e1ff;
+  border-radius: 16px;
+  background: #ffffff;
+}
+
+.admin-settings-panel h3,
+.admin-records-panel h3 {
+  margin: 28px 0 14px;
+  color: #3e3259;
+}
+
+.availability-help {
+  margin: -6px 0 12px;
+  color: #7c6f9c;
+  font-size: 13px;
+}
+
+.production-limit-setting,
+.report-month-picker {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 20px 0;
+  font-weight: 700;
+}
+
+.production-limit-setting input,
+.report-month-picker input,
+.production-round-row input {
+  padding: 10px 12px;
+  border: 1px solid #e2dbfc;
+  border-radius: 8px;
+  color: #3e3259;
+}
+
+.production-limit-setting input {
+  width: 130px;
+}
+
+.availability-group {
+  max-width: 720px;
+  margin: 16px 0;
+  padding: 16px;
+  border: 1px solid #ede6ff;
+  border-radius: 12px;
+}
+
+.availability-group h4 {
+  margin: 0 0 8px;
+}
+
+.availability-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-top: 1px solid #f0ebff;
+}
+
+.availability-row span:last-child {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.report-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+  margin: 20px 0 30px;
+}
+
+.report-metrics > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px;
+  border: 1px solid #e9e1ff;
+  border-radius: 12px;
+  background: #faf8ff;
+}
+
+.report-metrics span,
+.production-round-row span {
+  color: #7c6f9c;
+  font-size: 13px;
+}
+
+.report-metrics strong {
+  color: #3e3259;
+  font-size: 20px;
+}
+
+.production-round-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.production-round-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 14px;
+  border: 1px solid #ede6ff;
+  border-radius: 12px;
+}
+
+.production-round-row > div,
+.production-round-row label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.production-round-row input {
+  width: 160px;
+}
+
+.profit-metric {
+  border-color: #cdebd8 !important;
+  background: #f1fbf4 !important;
+}
+
+.profit-metric strong {
+  color: #218447 !important;
+}
+
+.missing-production-cost-note {
+  margin: -12px 0 20px;
+  color: #996300;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.expense-logbook {
+  margin-top: 36px;
+  padding-top: 24px;
+  border-top: 1px solid #ede6ff;
+}
+
+.expense-logbook-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.expense-logbook-heading h3 {
+  margin: 0 0 6px;
+}
+
+.expense-logbook-heading p {
+  margin: 0;
+  color: #7c6f9c;
+  font-size: 13px;
+}
+
+.expense-logbook-heading > strong {
+  color: #3e3259;
+  font-size: 20px;
+  white-space: nowrap;
+}
+
+.expense-entry-form {
+  display: grid;
+  grid-template-columns: minmax(130px, 0.8fr) minmax(170px, 1fr) minmax(220px, 2fr) minmax(130px, 0.8fr) auto;
+  align-items: end;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid #e9e1ff;
+  border-radius: 12px;
+  background: #faf8ff;
+}
+
+.expense-entry-form label {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+  color: #5d5074;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.expense-entry-form input,
+.expense-entry-form select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #e2dbfc;
+  border-radius: 8px;
+  background: #fff;
+  color: #3e3259;
+  font: inherit;
+  font-size: 13px;
+}
+
+.expense-form-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.expense-form-actions .refresh-btn {
+  white-space: nowrap;
+}
+
+.expense-cancel-btn,
+.expense-row-actions button {
+  padding: 9px 11px;
+  border: 1px solid #dfd3ff;
+  border-radius: 8px;
+  background: #fff;
+  color: #6d4be8;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.expense-message {
+  margin: 12px 0;
+  color: #218447;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.expense-error {
+  color: #c62828;
+}
+
+.expense-log-list {
+  display: flex;
+  flex-direction: column;
+  margin-top: 14px;
+}
+
+.expense-log-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 18px;
+  padding: 13px 4px;
+  border-bottom: 1px solid #f0ebff;
+}
+
+.expense-log-details {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.expense-log-details strong {
+  overflow-wrap: anywhere;
+  color: #3e3259;
+  font-size: 14px;
+}
+
+.expense-log-details span,
+.empty-expense-log {
+  color: #7c6f9c;
+  font-size: 12px;
+}
+
+.expense-amount {
+  color: #3e3259;
+  white-space: nowrap;
+}
+
+.expense-row-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.expense-row-actions button:last-child {
+  border-color: #ffd7dc;
+  color: #c62828;
+}
+
+.empty-expense-log {
+  margin: 14px 0 0;
 }
 
 .refresh-btn {
@@ -415,6 +722,31 @@
   transform: translateY(-1px);
 }
 
+.order-status-control {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+  color: #6b5c8c;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.order-status-control select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #e2dbfc;
+  border-radius: 9px;
+  background: #fff;
+  color: #3e3259;
+  font: inherit;
+}
+
+.order-status-control span {
+  font-size: 11px;
+  font-weight: 500;
+}
+
 /* ==========================
    WHATSAPP QUOTE BUTTON
 ========================== */
@@ -453,6 +785,50 @@ body.dark-mode .admin-header {
   border-bottom-color: #403052;
 }
 
+body.dark-mode .admin-settings-panel,
+body.dark-mode .admin-records-panel {
+  background: #21192d;
+  border-color: #403052;
+}
+
+body.dark-mode .admin-settings-panel h3,
+body.dark-mode .admin-records-panel h3,
+body.dark-mode .report-metrics strong {
+  color: #f4efff;
+}
+
+body.dark-mode .availability-group,
+body.dark-mode .availability-row,
+body.dark-mode .production-round-row {
+  border-color: #403052;
+}
+
+body.dark-mode .report-metrics > div {
+  background: #292036;
+  border-color: #403052;
+}
+
+body.dark-mode .profit-metric {
+  border-color: #31523b !important;
+  background: #20372c !important;
+}
+
+body.dark-mode .profit-metric strong {
+  color: #80d49a !important;
+}
+
+body.dark-mode .missing-production-cost-note {
+  color: #f2cf76;
+}
+
+body.dark-mode .production-limit-setting input,
+body.dark-mode .report-month-picker input,
+body.dark-mode .production-round-row input {
+  background: #17121f;
+  border-color: #403052;
+  color: #f4efff;
+}
+
 body.dark-mode .admin-brand h1,
 body.dark-mode .orders-toolbar h2,
 body.dark-mode .customer-name,
@@ -463,6 +839,56 @@ body.dark-mode .price-row.total {
 
 body.dark-mode .admin-brand span {
   color: #b6a9ce;
+}
+
+body.dark-mode .availability-help,
+body.dark-mode .expense-logbook-heading p,
+body.dark-mode .expense-log-details span,
+body.dark-mode .empty-expense-log {
+  color: #b6a9ce;
+}
+
+body.dark-mode .expense-logbook {
+  border-top-color: #403052;
+}
+
+body.dark-mode .expense-logbook-heading > strong,
+body.dark-mode .expense-log-details strong,
+body.dark-mode .expense-amount {
+  color: #f4efff;
+}
+
+body.dark-mode .expense-entry-form {
+  border-color: #403052;
+  background: #292036;
+}
+
+body.dark-mode .expense-entry-form label,
+body.dark-mode .order-status-control {
+  color: #c7b9df;
+}
+
+body.dark-mode .expense-entry-form input,
+body.dark-mode .expense-entry-form select,
+body.dark-mode .order-status-control select {
+  border-color: #514064;
+  background: #17121f;
+  color: #f4efff;
+}
+
+body.dark-mode .expense-cancel-btn,
+body.dark-mode .expense-row-actions button {
+  border-color: #514064;
+  background: #21192d;
+  color: #d0bfff;
+}
+
+body.dark-mode .expense-row-actions button:last-child {
+  color: #ff9da8;
+}
+
+body.dark-mode .expense-log-row {
+  border-bottom-color: #403052;
 }
 
 body.dark-mode .order-card {
@@ -561,6 +987,34 @@ body.dark-mode .admin-login-card input:focus {
     padding: 28px 24px;
   }
 
+  .admin-tabs {
+    overflow-x: auto;
+    padding-bottom: 8px;
+  }
+
+  .admin-settings-panel,
+  .admin-records-panel {
+    padding: 18px 14px;
+  }
+
+  .expense-entry-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .expense-description-field,
+  .expense-form-actions {
+    grid-column: 1 / -1;
+  }
+
+  .production-round-row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .production-round-row input {
+    width: 100%;
+  }
+
   .orders-grid {
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr));
     gap: 18px;
@@ -599,6 +1053,46 @@ body.dark-mode .admin-login-card input:focus {
     align-items: flex-start;
     flex-direction: column;
     gap: 14px;
+  }
+
+  .report-toolbar-actions {
+    width: 100%;
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .report-month-picker {
+    justify-content: space-between;
+    margin: 0;
+  }
+
+  .expense-entry-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .expense-description-field,
+  .expense-form-actions {
+    grid-column: auto;
+  }
+
+  .expense-form-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .expense-logbook-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .expense-log-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 12px;
+  }
+
+  .expense-row-actions {
+    grid-column: 1 / -1;
   }
 
   .orders-toolbar h2 {
@@ -655,5 +1149,48 @@ body.dark-mode .admin-login-card input:focus {
   .quote-input-group button:hover,
   .whatsapp-send-quote-btn:hover {
     transform: none;
+  }
+}
+
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  .monthly-report,
+  .monthly-report * {
+    visibility: visible !important;
+  }
+
+  .monthly-report {
+    position: absolute !important;
+    top: 0;
+    left: 0;
+    width: 100% !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: #fff !important;
+    color: #222 !important;
+    box-shadow: none !important;
+  }
+
+  .monthly-report .report-month-picker,
+  .monthly-report .print-report-btn,
+  .monthly-report .expense-entry-form,
+  .monthly-report .expense-row-actions,
+  .monthly-report .production-round-row button {
+    display: none !important;
+  }
+
+  .monthly-report .report-metrics > div,
+  .monthly-report .expense-log-row,
+  .monthly-report .production-round-row {
+    break-inside: avoid;
+    background: #fff !important;
+    color: #222 !important;
   }
 }

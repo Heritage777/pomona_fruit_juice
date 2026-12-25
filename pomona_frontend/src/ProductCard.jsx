@@ -1,4 +1,3 @@
-import React from 'react';
 import './ProductCard.css';
 
 function ProductCard({ name, description, price, image, onAddToCart }) {

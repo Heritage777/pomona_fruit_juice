@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import './AboutDrawer.css';
 import kiara from './assets/kiara.jpg';
 import hibba from './assets/hibba.JPG';

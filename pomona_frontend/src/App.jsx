@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useScrollReveal } from './useScrollReveal';
 import Navbar from './Navbar';
 import Hero from './Hero';
@@ -12,49 +12,53 @@ import CartDrawer from './CartDrawer';
 import AdminDashboard from './AdminDashboard';
 import Newsletter from './Newsletter';
 import Stats from './Stats';
-import ComboDeals from './ComboDeals';
 import AboutDrawer from './AboutDrawer';
 import ContactDrawer from './ContactDrawer';
+import heroImage from './assets/hero.png';
+import pinemelonImage from './assets/pinemelon.JPG';
+import tangyBlendImage from './assets/tangy-blend.JPG';
+import pineSmoothieImage from './assets/pine-smoothie.JPG';
+import melonSmoothieImage from './assets/melon-smoothie.JPG';
+import tropicalGlowImage from './assets/tropical-glow.JPG';
+import basicFruitCupImage from './assets/basic-fruit-cup.jpg';
+import basicFruitBowlImage from './assets/basic-fruit-bowl.jpg';
+import assortedFruitCupImage from './assets/assorted-fruit-cup.jpg';
+import assortedFruitBowlImage from './assets/assorted-fruit-bowl.jpg';
 
 // Assets
-import watermelon from './assets/watermelon.jpg';
-import pineappleAndCarrot from './assets/carrot.jpg';
-import cucumberAndTangerine from './assets/cucumber.jpg';
-import smoothie from './assets/smoothie.jpg';
 import customer1 from './assets/customer1.jpg';
 import customer2 from './assets/customer2.jpg';
 import customer3 from './assets/customer3.jpg';
 
-const juiceData = [
-  {
-    id: 1,
-    name: 'Refreshing Red',
-    description: 'Watermelon & Beetroot',
-    price: '₦2,500',
-    image: watermelon,
-  },
-  {
-    id: 2,
-    name: 'Tropical Blend',
-    description: 'Carrot, Pineapple & Ginger',
-    price: '₦2,500',
-    image: pineappleAndCarrot,
-  },
-  {
-    id: 3,
-    name: 'Tangy Blend',
-    description: 'Cucumber & Pineapple',
-    price: '₦2,500',
-    image: cucumberAndTangerine,
-  },
-  {
-    id: 4,
-    name: 'Liquid Bliss',
-    description: 'Banana & Pineapple',
-    price: '₦3,200',
-    image: smoothie,
-  },
-];
+const productImages = {
+  'pinemelon-35cl': pinemelonImage,
+  'pinemelon-50cl': pinemelonImage,
+  'tangy-blend-35cl': tangyBlendImage,
+  'tangy-blend-50cl': tangyBlendImage,
+  'pine-smoothie': pineSmoothieImage,
+  'melon-smoothie': melonSmoothieImage,
+  'tropical-glow-35cl': tropicalGlowImage,
+  'tropical-glow-50cl': tropicalGlowImage,
+  'basic-fruit-cup': basicFruitCupImage,
+  'basic-fruit-bowl': basicFruitBowlImage,
+  'assorted-fruit-cup': assortedFruitCupImage,
+  'assorted-fruit-bowl': assortedFruitBowlImage
+};
+
+const initialProducts = [
+  { id: 'pinemelon-35cl', name: 'Pinemelon', category: 'Sips', size: '35cl', description: 'Fresh pineapple and watermelon.', price: 2500 },
+  { id: 'pinemelon-50cl', name: 'Pinemelon', category: 'Sips', size: '50cl', description: 'Fresh pineapple and watermelon.', price: 3000 },
+  { id: 'tangy-blend-35cl', name: 'Tangy Blend', category: 'Sips', size: '35cl', description: 'Pineapple, cucumber and a dash of ginger.', price: 2500 },
+  { id: 'tangy-blend-50cl', name: 'Tangy Blend', category: 'Sips', size: '50cl', description: 'Pineapple, cucumber and a dash of ginger.', price: 3000 },
+  { id: 'tropical-glow-35cl', name: 'Tropical Glow', category: 'Sips', size: '35cl', description: 'Pineapple, carrots and a dash of ginger.', price: 3000 },
+  { id: 'tropical-glow-50cl', name: 'Tropical Glow', category: 'Sips', size: '50cl', description: 'Pineapple, carrots and a dash of ginger.', price: 3500 },
+  { id: 'melon-smoothie', name: 'Melon Smoothie', category: 'Blends', size: '35cl', description: 'Watermelon, banana and yogurt.', price: 3500 },
+  { id: 'pine-smoothie', name: 'Pine Smoothie', category: 'Blends', size: '35cl', description: 'Pineapple and coconut.', price: 4000 },
+  { id: 'basic-fruit-cup', name: 'Basic Fruit Cup', category: 'Bites', size: '', description: 'Pineapple, watermelon and cucumber.', price: 1500 },
+  { id: 'assorted-fruit-cup', name: 'Assorted Fruit Cup', category: 'Bites', size: '', description: 'Pineapple, watermelon, cucumber, apples and grapes.', price: 2000 },
+  { id: 'basic-fruit-bowl', name: 'Basic Fruit Bowl', category: 'Bites', size: '', description: 'Pineapple, watermelon and cucumber.', price: 3000 },
+  { id: 'assorted-fruit-bowl', name: 'Assorted Fruit Bowl', category: 'Bites', size: '', description: 'Pineapple, watermelon, cucumber, apples and grapes.', price: 4000 },
+].map(product => ({ ...product, image: productImages[product.id] || heroImage }));
 
 const whyChooseData = [
   {
@@ -164,7 +168,9 @@ function App() {
   useScrollReveal();
 
   const [cartItems, setCartItems] = useState([]);
+  const [products, setProducts] = useState(initialProducts);
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const API_URL = import.meta.env.VITE_API_URL || '';
 
   // About drawer state
   const [isAboutOpen, setIsAboutOpen] = useState(false);
@@ -193,6 +199,25 @@ const closeContact = () => setIsContactOpen(false);
       window.removeEventListener('hashchange', handleHashChange);
     };
   }, []);
+
+  useEffect(() => {
+    if (isAdminView) return undefined;
+    fetch(`${API_URL}/api/storefront/config`)
+      .then(response => {
+        if (!response.ok) throw new Error('Could not load product availability.');
+        return response.json();
+      })
+      .then(data => {
+        if (data.success && Array.isArray(data.products)) {
+          setProducts(data.products.map(product => ({
+            ...product,
+            image: productImages[product.id] || heroImage
+          })));
+        }
+      })
+      .catch(error => console.error('Failed to load storefront catalog:', error));
+    return undefined;
+  }, [API_URL, isAdminView]);
 
   // Dark mode state management (persisted in localStorage)
   const [isDarkMode, setIsDarkMode] = useState(() => {
@@ -280,11 +305,10 @@ const closeContact = () => setIsContactOpen(false);
       <Hero />
 
       <Products
-        products={juiceData}
+        products={products}
         onAddToCart={handleAddToCart}
         onViewAll={() => alert('Navigating to all products')}
       />
-<ComboDeals onSelectDeal={handleAddToCart} />
 
       <WhyChooseUs
         title="Why Choose Pomona?"

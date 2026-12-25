@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import './Navbar.css';
 import logoImage from './assets/pomona-logo.png';
 

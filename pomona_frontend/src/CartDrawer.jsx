@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import html2canvas from 'html2canvas';
 import './CartDrawer.css';
 
@@ -15,13 +15,53 @@ function CartDrawer({ isOpen, onClose, cartItems = [], onUpdateQuantity, onRemov
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [deliverySlots, setDeliverySlots] = useState([]);
+  const [scheduleError, setScheduleError] = useState('');
+  const [wasRescheduled, setWasRescheduled] = useState(false);
   const ticketRef = useRef(null);
 
-  // Calculate items subtotal
-  const subtotal = cartItems.reduce((acc, item) => {
-    const numericPrice = parseInt(item.price.replace(/[^\d]/g, ''), 10) || 0;
-    return acc + numericPrice * item.quantity;
-  }, 0);
+  useEffect(() => {
+    if (!isOpen) return;
+    fetch(`${API_URL}/api/storefront/schedule`)
+      .then(response => {
+        if (!response.ok) throw new Error('Could not load delivery dates.');
+        return response.json();
+      })
+      .then(data => {
+        if (!data.success || !Array.isArray(data.slots)) {
+          throw new Error(data.message || 'Could not load delivery dates.');
+        }
+        setDeliverySlots(data.slots);
+        setScheduleError('');
+        setFormData(current => ({
+          ...current,
+          deliveryDate: data.slots.some(slot => slot.deliveryDate === current.deliveryDate)
+            ? current.deliveryDate
+            : data.slots[0]?.deliveryDate || ''
+        }));
+      })
+      .catch(error => {
+        console.error('Failed to load preorder schedule:', error);
+        setScheduleError(error.message);
+        setDeliverySlots([]);
+      });
+  }, [isOpen]);
+
+  const getItemPrice = (item) => Number.isFinite(Number(item.price))
+    ? Number(item.price)
+    : parseInt(String(item.price).replace(/[^\d]/g, ''), 10) || 0;
+  const itemsSubtotal = cartItems.reduce(
+    (sum, item) => sum + getItemPrice(item) * item.quantity,
+    0
+  );
+  const bottleQuantity = cartItems
+    .filter(item => item.category === 'Sips' || item.category === 'Blends')
+    .reduce((sum, item) => sum + item.quantity, 0);
+  const everydayDiscount = Math.min(Math.floor(bottleQuantity / 3) * 500, itemsSubtotal);
+  const totalQuantity = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+  const bulkRate = totalQuantity >= 100 ? 0.10 : totalQuantity >= 50 ? 0.07 : totalQuantity >= 20 ? 0.05 : 0;
+  const bulkDiscount = Math.min(Math.round(itemsSubtotal * bulkRate), itemsSubtotal - everydayDiscount);
+  const subtotal = itemsSubtotal - everydayDiscount - bulkDiscount;
 
   const formatNaira = (amount) => '₦' + amount.toLocaleString();
 
@@ -48,16 +88,18 @@ function CartDrawer({ isOpen, onClose, cartItems = [], onUpdateQuantity, onRemov
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...formData,
-          items: cartItems,
-          subtotal
+          items: cartItems.map(item => ({ id: item.id, quantity: item.quantity }))
         })
       });
 
       const data = await response.json();
 
-      if (!data.success) {
+      if (!response.ok || !data.success) {
         throw new Error(data.message || 'Failed to submit order');
       }
+      setFormData(current => ({ ...current, deliveryDate: data.order.deliveryDate }));
+      setWasRescheduled(data.rescheduled);
+      await new Promise(resolve => window.requestAnimationFrame(resolve));
 
       // 2. Generate and download the Ticket Image with TBD delivery
       if (ticketRef.current) {
@@ -80,7 +122,7 @@ function CartDrawer({ isOpen, onClose, cartItems = [], onUpdateQuantity, onRemov
       setStep('success');
     } catch (error) {
       console.error('Order submission error:', error);
-      setErrorMessage('Could not connect to server. Make sure your backend is running.');
+      setErrorMessage(error.message || 'Could not connect to server. Make sure your backend is running.');
     } finally {
       setIsSubmitting(false);
     }
@@ -116,8 +158,8 @@ function CartDrawer({ isOpen, onClose, cartItems = [], onUpdateQuantity, onRemov
                   <div className="cart-item" key={item.id}>
                     <img src={item.image} alt={item.name} className="cart-item-img" />
                     <div className="cart-item-details">
-                      <h4>{item.name}</h4>
-                      <span className="cart-item-price">{item.price}</span>
+                      <h4>{item.name}{item.size ? ` (${item.size})` : ''}</h4>
+                      <span className="cart-item-price">{formatNaira(getItemPrice(item))}</span>
                     </div>
                     <div className="cart-item-controls">
                       <button onClick={() => onUpdateQuantity(item.id, item.quantity - 1)}>-</button>
@@ -136,9 +178,10 @@ function CartDrawer({ isOpen, onClose, cartItems = [], onUpdateQuantity, onRemov
         {step === 'form' && (
           <div className="cart-body">
             <form onSubmit={handleOrderSubmit} className="order-form">
-              <p className="form-instruction">Please provide your details so we can calculate your delivery fee and finalise your order.</p>
+              <p className="form-instruction">Orders are preorder-only. Tuesday delivery orders open Saturday and close Monday at 12pm. Saturday delivery orders open Tuesday and close Friday at 12pm. A full production round is moved to the next delivery date.</p>
               
               {errorMessage && <div className="form-error-msg">{errorMessage}</div>}
+              {scheduleError && <div className="form-error-msg">{scheduleError}</div>}
 
               <div className="form-group">
                 <label>Full Name</label>
@@ -177,14 +220,23 @@ function CartDrawer({ isOpen, onClose, cartItems = [], onUpdateQuantity, onRemov
               </div>
 
               <div className="form-group">
-                <label>Preferred Delivery Date</label>
-                <input 
-                  type="date" 
+                <label htmlFor="deliveryDate">Available Delivery Date</label>
+                <select
+                  id="deliveryDate"
                   name="deliveryDate" 
                   value={formData.deliveryDate} 
                   onChange={handleInputChange} 
                   required 
-                />
+                  disabled={!deliverySlots.length}
+                >
+                  <option value="">Select a delivery date</option>
+                  {deliverySlots.map(slot => (
+                    <option key={slot.deliveryDate} value={slot.deliveryDate}>
+                      {slot.deliveryDay}, {new Date(`${slot.deliveryDate}T12:00:00`).toLocaleDateString()}
+                    </option>
+                  ))}
+                </select>
+                {!deliverySlots.length && !scheduleError && <small>No preorder window is currently open. Please check back when the next order window opens.</small>}
               </div>
 
               <div className="form-actions-inline">
@@ -208,7 +260,7 @@ function CartDrawer({ isOpen, onClose, cartItems = [], onUpdateQuantity, onRemov
             </div>
             <h3>Order Successfully Generated!</h3>
             <p className="success-notice">
-              Your ticket has been saved to your gallery/downloads. Our team will review your delivery address and message you on WhatsApp (<strong>{formData.whatsappNumber}</strong>) shortly with your final delivery quote and payment details!
+              Your ticket has been saved to your gallery/downloads. {wasRescheduled ? 'Your selected production round was full, so your order has been moved to the next delivery date. ' : ''}Your delivery is scheduled for <strong>{formData.deliveryDate}</strong>. Our team will message you on WhatsApp (<strong>{formData.whatsappNumber}</strong>) with your final delivery quote and payment details.
             </p>
             <button className="whatsapp-ticket-btn" onClick={() => { setStep('cart'); onClose(); }}>
               Done & Close
@@ -222,6 +274,12 @@ function CartDrawer({ isOpen, onClose, cartItems = [], onUpdateQuantity, onRemov
             <div className="cart-summary">
               <div className="summary-row">
                 <span>Items Subtotal</span>
+                <span>{formatNaira(itemsSubtotal)}</span>
+              </div>
+              {everydayDiscount > 0 && <div className="summary-row discount-row"><span>Everyday offer</span><span>-{formatNaira(everydayDiscount)}</span></div>}
+              {bulkDiscount > 0 && <div className="summary-row discount-row"><span>Bulk offer ({bulkRate * 100}%)</span><span>-{formatNaira(bulkDiscount)}</span></div>}
+              <div className="summary-row">
+                <span>Products Total</span>
                 <span>{formatNaira(subtotal)}</span>
               </div>
               <div className="summary-row">
@@ -230,7 +288,7 @@ function CartDrawer({ isOpen, onClose, cartItems = [], onUpdateQuantity, onRemov
               </div>
               <div className="summary-row total-row">
                 <span>Total Due</span>
-                <span>To be decided</span>
+                <span>To be confirmed</span>
               </div>
             </div>
 
@@ -265,9 +323,9 @@ function CartDrawer({ isOpen, onClose, cartItems = [], onUpdateQuantity, onRemov
           <div className="ticket-items-preview">
             {cartItems.map((item, idx) => (
               <div key={idx} className="ticket-item-row">
-                <span className="ticket-item-name">{item.quantity}x {item.name}</span>
+                <span className="ticket-item-name">{item.quantity}x {item.name}{item.size ? ` (${item.size})` : ''}</span>
                 <span className="ticket-item-price">
-                  {formatNaira((parseInt(item.price.replace(/[^\d]/g, ''), 10) || 0) * item.quantity)}
+                  {formatNaira(getItemPrice(item) * item.quantity)}
                 </span>
               </div>
             ))}
@@ -276,9 +334,12 @@ function CartDrawer({ isOpen, onClose, cartItems = [], onUpdateQuantity, onRemov
           <div className="ticket-divider-line"></div>
 
           <div className="ticket-calc-row">
-            <span>Subtotal</span>
-            <span>{formatNaira(subtotal)}</span>
+            <span>Items Subtotal</span>
+            <span>{formatNaira(itemsSubtotal)}</span>
           </div>
+          {everydayDiscount > 0 && <div className="ticket-calc-row"><span>Everyday Offer</span><span>-{formatNaira(everydayDiscount)}</span></div>}
+          {bulkDiscount > 0 && <div className="ticket-calc-row"><span>Bulk Offer ({bulkRate * 100}%)</span><span>-{formatNaira(bulkDiscount)}</span></div>}
+          <div className="ticket-calc-row"><span>Discounted Subtotal</span><span>{formatNaira(subtotal)}</span></div>
           <div className="ticket-calc-row">
             <span>Delivery Fee</span>
             <span style={{ color: '#e67e22', fontWeight: 700 }}>To be decided (TBD)</span>

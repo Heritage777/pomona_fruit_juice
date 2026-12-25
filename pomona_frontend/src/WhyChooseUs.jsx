@@ -1,4 +1,3 @@
-import React from 'react';
 import './WhyChooseUs.css';
 
 function WhyChooseUs({ title = "Why Choose Pomona?", features = [] }) {

@@ -1,8 +1,14 @@
-import React from 'react';
 import './HeroBanner.css';
 
+const DEFAULT_TITLE = (
+  <>
+    Good Juice.<br />
+    <span className="highlight-text">Better Days.</span>
+  </>
+);
+
 function HeroBanner({ 
-  title = "Good Juice. Better Days.", 
+  title = DEFAULT_TITLE,
   subtitle = "Stay refreshed, stay healthy, and make fruit juice a part of your everyday.", 
   buttonText = "Shop Now", 
   onShopNow 
@@ -14,8 +20,7 @@ function HeroBanner({
         {/* Content Overlay */}
         <div className="hero-banner-content reveal reveal-left">
           <h2 className="hero-banner-title">
-            Good Juice.<br />
-            <span className="highlight-text">Better Days.</span>
+            {title}
           </h2>
           <p className="hero-banner-subtitle">{subtitle}</p>
           <button onClick={onShopNow} className="hero-banner-btn">

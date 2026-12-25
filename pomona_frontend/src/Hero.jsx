@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import './Hero.css';
 import pomonaHero from './assets/pomona-hero.png';
 

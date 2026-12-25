@@ -1,4 +1,3 @@
-import React from 'react';
 import './Testimonials.css';
 
 function Testimonials({ title = "What Our Customers Say", reviews = [] }) {
