@@ -5,6 +5,15 @@ import './CartDrawer.css';
 // Dynamic API base URL for local development vs production (Render)
 const API_URL = import.meta.env.VITE_API_URL || '';
 
+function formatDeliveryDate(slot) {
+  const date = new Date(`${slot.deliveryDate}T12:00:00`);
+  return `${slot.deliveryDay}, ${date.toLocaleDateString(undefined, {
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric'
+  })}`;
+}
+
 function CartDrawer({ isOpen, onClose, cartItems = [], onUpdateQuantity, onRemoveItem }) {
   const [step, setStep] = useState('cart'); // 'cart' -> 'form' -> 'success'
   const [formData, setFormData] = useState({
@@ -17,6 +26,7 @@ function CartDrawer({ isOpen, onClose, cartItems = [], onUpdateQuantity, onRemov
   const [errorMessage, setErrorMessage] = useState('');
   const [deliverySlots, setDeliverySlots] = useState([]);
   const [scheduleError, setScheduleError] = useState('');
+  const [hasLoadedDeliverySchedule, setHasLoadedDeliverySchedule] = useState(false);
   const [wasRescheduled, setWasRescheduled] = useState(false);
   const ticketRef = useRef(null);
 
@@ -33,6 +43,7 @@ function CartDrawer({ isOpen, onClose, cartItems = [], onUpdateQuantity, onRemov
         }
         setDeliverySlots(data.slots);
         setScheduleError('');
+        setHasLoadedDeliverySchedule(true);
         setFormData(current => ({
           ...current,
           deliveryDate: data.slots.some(slot => slot.deliveryDate === current.deliveryDate)
@@ -44,8 +55,13 @@ function CartDrawer({ isOpen, onClose, cartItems = [], onUpdateQuantity, onRemov
         console.error('Failed to load preorder schedule:', error);
         setScheduleError(error.message);
         setDeliverySlots([]);
+        setHasLoadedDeliverySchedule(true);
       });
   }, [isOpen]);
+
+  const selectedDeliverySlot = deliverySlots.find(
+    slot => slot.deliveryDate === formData.deliveryDate
+  ) || deliverySlots[0];
 
   const getItemPrice = (item) => Number.isFinite(Number(item.price))
     ? Number(item.price)
@@ -178,7 +194,7 @@ function CartDrawer({ isOpen, onClose, cartItems = [], onUpdateQuantity, onRemov
         {step === 'form' && (
           <div className="cart-body">
             <form onSubmit={handleOrderSubmit} className="order-form">
-              <p className="form-instruction">Orders are preorder-only. Tuesday delivery orders open Saturday and close Monday at 12pm. Saturday delivery orders open Tuesday and close Friday at 12pm. A full production round is moved to the next delivery date.</p>
+              <p className="form-instruction">Orders are preorder-only. Tuesday delivery orders close Monday at 12pm, and Saturday delivery orders close Friday at 12pm. When a round closes, preorders open immediately for the next delivery round. A full production round is moved to the next available delivery date.</p>
               
               {errorMessage && <div className="form-error-msg">{errorMessage}</div>}
               {scheduleError && <div className="form-error-msg">{scheduleError}</div>}
@@ -227,21 +243,29 @@ function CartDrawer({ isOpen, onClose, cartItems = [], onUpdateQuantity, onRemov
                   value={formData.deliveryDate} 
                   onChange={handleInputChange} 
                   required 
-                  disabled={!deliverySlots.length}
+                  disabled={!deliverySlots.length || !hasLoadedDeliverySchedule}
                 >
                   <option value="">Select a delivery date</option>
                   {deliverySlots.map(slot => (
                     <option key={slot.deliveryDate} value={slot.deliveryDate}>
-                      {slot.deliveryDay}, {new Date(`${slot.deliveryDate}T12:00:00`).toLocaleDateString()}
+                      {formatDeliveryDate(slot)}
                     </option>
                   ))}
                 </select>
-                {!deliverySlots.length && !scheduleError && <small>No preorder window is currently open. Please check back when the next order window opens.</small>}
+                {!hasLoadedDeliverySchedule && <small>Loading available delivery dates…</small>}
+                {hasLoadedDeliverySchedule && !deliverySlots.length && !scheduleError && (
+                  <small>No delivery dates are available right now. Please try again shortly.</small>
+                )}
+                {selectedDeliverySlot && hasLoadedDeliverySchedule && (
+                  <small className="delivery-window-note">
+                    Current delivery round: <strong>{formatDeliveryDate(selectedDeliverySlot)}</strong>. You can place your order now to be included in this delivery round.
+                  </small>
+                )}
               </div>
 
               <div className="form-actions-inline">
                 <button type="button" className="back-btn" onClick={() => setStep('cart')}>Back to Cart</button>
-                <button type="submit" className="whatsapp-ticket-btn" disabled={isSubmitting}>
+                <button type="submit" className="whatsapp-ticket-btn" disabled={isSubmitting || !hasLoadedDeliverySchedule || !formData.deliveryDate || !deliverySlots.length}>
                   {isSubmitting ? 'Submitting Order...' : 'Generate Order Ticket'}
                 </button>
               </div>

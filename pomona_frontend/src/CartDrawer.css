@@ -416,6 +416,21 @@
   border-color: #7c5cfc;
 }
 
+.delivery-window-note {
+  display: block;
+  padding: 10px 12px;
+  border: 1px solid #e8e0fa;
+  border-radius: 10px;
+  background: #f7f3ff;
+  color: #69588b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.delivery-window-note strong {
+  color: #4c3488;
+}
+
 .form-error-msg {
   background-color: #ffe6e6;
   color: #d9534f;
@@ -615,6 +630,16 @@ body.dark-mode .form-group input:focus,
 body.dark-mode .form-group textarea:focus,
 body.dark-mode .form-group select:focus {
   border-color: #b9a0ff;
+}
+
+body.dark-mode .delivery-window-note {
+  border-color: #493b5e;
+  background: #30263e;
+  color: #c0b3d7;
+}
+
+body.dark-mode .delivery-window-note strong {
+  color: #d3c2ff;
 }
 
 body.dark-mode .back-btn {
