@@ -79,6 +79,13 @@ app.use(cors({
 }));
 
 app.use(express.json());
+// ------------------------------------
+// SERVER HEALTH CHECK
+// ------------------------------------
+
+app.get('/health', (req, res) => {
+  res.status(200).send('Pomona backend is running!');
+});
 
 const PRODUCTS = [
   { id: 'pinemelon-35cl', name: 'Pinemelon', category: 'Sips', size: '35cl', price: 2500, description: 'Fresh pineapple and watermelon.' },
