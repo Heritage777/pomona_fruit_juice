@@ -1342,11 +1342,11 @@ function AdminDashboard() {
 
             <div className="ticket-footer-note">
               <p>
-                <strong>Bank Transfer:</strong> Moniepoint MFB / 6938507276
+                <strong>Bank Transfer:</strong> Palmpay / 7033403644
               </p>
 
               <p>
-                <strong>Account Name:</strong> Khairah Motunrayo Folorunso
+                <strong>Account Name:</strong> Folorunso Khairah Motunrayo
               </p>
 
               <p className="footer-tag">
