@@ -440,6 +440,29 @@
   font-weight: 600;
 }
 
+.schedule-error-msg {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.schedule-retry-btn {
+  flex: 0 0 auto;
+  border: 1px solid currentColor;
+  border-radius: 20px;
+  padding: 6px 12px;
+  background: #ffffff;
+  color: #d9534f;
+  font: inherit;
+  cursor: pointer;
+}
+
+.schedule-retry-btn:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
 .form-actions-inline {
   display: flex;
   gap: 10px;

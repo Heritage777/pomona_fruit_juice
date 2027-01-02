@@ -4,6 +4,7 @@ import './CartDrawer.css';
 
 // Dynamic API base URL for local development vs production (Render)
 const API_URL = import.meta.env.VITE_API_URL || '';
+const SCHEDULE_MAX_ATTEMPTS = 3;
 
 function formatDeliveryDate(slot) {
   const date = new Date(`${slot.deliveryDate}T12:00:00`);
@@ -27,37 +28,68 @@ function CartDrawer({ isOpen, onClose, cartItems = [], onUpdateQuantity, onRemov
   const [deliverySlots, setDeliverySlots] = useState([]);
   const [scheduleError, setScheduleError] = useState('');
   const [hasLoadedDeliverySchedule, setHasLoadedDeliverySchedule] = useState(false);
+  const [scheduleRetryCount, setScheduleRetryCount] = useState(0);
   const [wasRescheduled, setWasRescheduled] = useState(false);
   const ticketRef = useRef(null);
 
   useEffect(() => {
     if (!isOpen) return;
-    fetch(`${API_URL}/api/storefront/schedule`)
-      .then(response => {
-        if (!response.ok) throw new Error('Could not load delivery dates.');
-        return response.json();
-      })
-      .then(data => {
-        if (!data.success || !Array.isArray(data.slots)) {
-          throw new Error(data.message || 'Could not load delivery dates.');
+    const controller = new AbortController();
+
+    const loadDeliverySchedule = async () => {
+      await Promise.resolve();
+      if (controller.signal.aborted) return;
+      setHasLoadedDeliverySchedule(false);
+      setScheduleError('');
+
+      let lastError;
+
+      for (let attempt = 0; attempt < SCHEDULE_MAX_ATTEMPTS; attempt += 1) {
+        try {
+          const response = await fetch(`${API_URL}/api/storefront/schedule`, {
+            signal: controller.signal
+          });
+          if (!response.ok) throw new Error('Could not load delivery dates.');
+
+          const data = await response.json();
+          if (!data.success || !Array.isArray(data.slots)) {
+            throw new Error(data.message || 'Could not load delivery dates.');
+          }
+
+          setDeliverySlots(data.slots);
+          setFormData(current => ({
+            ...current,
+            deliveryDate: data.slots.some(slot => slot.deliveryDate === current.deliveryDate)
+              ? current.deliveryDate
+              : data.slots[0]?.deliveryDate || ''
+          }));
+          setHasLoadedDeliverySchedule(true);
+          return;
+        } catch (error) {
+          if (controller.signal.aborted) return;
+          lastError = error;
+          if (attempt < SCHEDULE_MAX_ATTEMPTS - 1) {
+            await new Promise(resolve => setTimeout(resolve, 750 * (attempt + 1)));
+          }
         }
-        setDeliverySlots(data.slots);
-        setScheduleError('');
-        setHasLoadedDeliverySchedule(true);
-        setFormData(current => ({
-          ...current,
-          deliveryDate: data.slots.some(slot => slot.deliveryDate === current.deliveryDate)
-            ? current.deliveryDate
-            : data.slots[0]?.deliveryDate || ''
-        }));
-      })
-      .catch(error => {
-        console.error('Failed to load preorder schedule:', error);
-        setScheduleError(error.message);
-        setDeliverySlots([]);
-        setHasLoadedDeliverySchedule(true);
-      });
-  }, [isOpen]);
+      }
+
+      console.error('Failed to load preorder schedule:', lastError);
+      setScheduleError(lastError instanceof Error
+        ? lastError.message
+        : 'Could not load delivery dates.');
+      setDeliverySlots([]);
+      setHasLoadedDeliverySchedule(true);
+    };
+
+    loadDeliverySchedule();
+    return () => controller.abort();
+  }, [isOpen, scheduleRetryCount]);
+
+  const retryDeliverySchedule = () => {
+    setHasLoadedDeliverySchedule(false);
+    setScheduleRetryCount(count => count + 1);
+  };
 
   const selectedDeliverySlot = deliverySlots.find(
     slot => slot.deliveryDate === formData.deliveryDate
@@ -197,7 +229,19 @@ function CartDrawer({ isOpen, onClose, cartItems = [], onUpdateQuantity, onRemov
               <p className="form-instruction">Orders are preorder-only. Tuesday delivery orders close Monday at 12pm, and Saturday delivery orders close Friday at 12pm. When a round closes, preorders open immediately for the next delivery round. A full production round is moved to the next available delivery date.</p>
               
               {errorMessage && <div className="form-error-msg">{errorMessage}</div>}
-              {scheduleError && <div className="form-error-msg">{scheduleError}</div>}
+              {scheduleError && (
+                <div className="form-error-msg schedule-error-msg" role="alert">
+                  <span>{scheduleError}</span>
+                  <button
+                    type="button"
+                    className="schedule-retry-btn"
+                    onClick={retryDeliverySchedule}
+                    disabled={!hasLoadedDeliverySchedule}
+                  >
+                    Try again
+                  </button>
+                </div>
+              )}
 
               <div className="form-group">
                 <label>Full Name</label>
@@ -284,7 +328,7 @@ function CartDrawer({ isOpen, onClose, cartItems = [], onUpdateQuantity, onRemov
             </div>
             <h3>Order Successfully Generated!</h3>
             <p className="success-notice">
-              Your ticket has been saved to your gallery/downloads. {wasRescheduled ? 'Your selected production round was full, so your order has been moved to the next delivery date. ' : ''}Your delivery is scheduled for <strong>{formData.deliveryDate}</strong>. Our team will message you on WhatsApp (<strong>{formData.whatsappNumber}</strong>) with your final delivery quote and payment details.
+              Your ticket has been saved to your gallery/downloads. {wasRescheduled ? 'Your selected production round was full, so your order has been moved to the next delivery date. ' : ''}Your delivery is scheduled for <strong>{formData.deliveryDate}</strong>. Delivery fees are usually between ₦500 and ₦3,500, depending on location. Our team will message you on WhatsApp (<strong>{formData.whatsappNumber}</strong>) with your final delivery quote and payment details.
             </p>
             <button className="whatsapp-ticket-btn" onClick={() => { setStep('cart'); onClose(); }}>
               Done & Close
@@ -308,7 +352,7 @@ function CartDrawer({ isOpen, onClose, cartItems = [], onUpdateQuantity, onRemov
               </div>
               <div className="summary-row">
                 <span>Delivery Fee</span>
-                <span className="tbd-text">Calculated at checkout</span>
+                <span className="tbd-text">Usually ₦500–₦3,500, depending on location</span>
               </div>
               <div className="summary-row total-row">
                 <span>Total Due</span>
@@ -375,7 +419,7 @@ function CartDrawer({ isOpen, onClose, cartItems = [], onUpdateQuantity, onRemov
 
           <div className="ticket-footer-note">
             <p><strong>Delivery Address:</strong> {formData.deliveryAddress || 'Pending location'}</p>
-            <p style={{ marginTop: '6px' }}><em>Our team will message your WhatsApp with your delivery quote!</em></p>
+            <p style={{ marginTop: '6px' }}><em>Delivery fees are usually between ₦500 and ₦3,500 depending on location. Our team will message your WhatsApp with your final delivery quote.</em></p>
             <p className="footer-tag">cool people drink pomona...</p>
           </div>
 
